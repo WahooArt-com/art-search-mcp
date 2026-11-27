@@ -25,6 +25,9 @@ TOOLS_THE_README_DOCUMENTS = {
     "get_quotation",
     "get_custom_reproduction_quotation",
     "get_artwork_availability",
+    "find_artwork_in_catalog",
+    "get_ranked_list",
+    "get_similar_artworks",
 }
 
 
@@ -78,6 +81,36 @@ class LiveServerTests(unittest.TestCase):
         )
         self.assertFalse(quotation["isError"], quotation)
         self.assertIn("offer_text", quotation["structuredContent"])
+
+    def test_a_quotation_with_no_size_proposes_sizes_and_a_frame_in_words_is_found(self):
+        artwork = call_tool("search_artworks", {"query": "Mona Lisa Leonardo da Vinci", "limit": 1})[
+            "structuredContent"
+        ]["results"][0]
+        proposed = call_tool(
+            "get_quotation",
+            {"pk": artwork["pk"], "type": "print", "unit": "cm", "currency": "EUR", "frame_wish": "gold frame"},
+        )
+        self.assertFalse(proposed["isError"], proposed)
+        quotations = proposed["structuredContent"]["quotations"]
+        self.assertGreaterEqual(len(quotations), 2)
+        self.assertEqual(quotations[0]["size_label"], "smallest size")
+        for quotation in quotations:
+            self.assertTrue(quotation["frame_code"])
+            self.assertIn("offer_text", quotation)
+
+    def test_a_ranked_list_gives_the_rank_asked_for(self):
+        ranked = call_tool("get_ranked_list", {"list_name": "top_100_paintings", "rank_from": 33, "rank_to": 33})
+        self.assertFalse(ranked["isError"], ranked)
+        items = ranked["structuredContent"]["items"]
+        self.assertEqual([item["rank"] for item in items], [33])
+        for field in ("name", "url"):
+            self.assertTrue(items[0][field])
+
+    def test_the_artworks_of_one_artist_in_one_museum(self):
+        found = call_tool("search_artworks", {"artist": "Rembrandt", "museum": "Hermitage", "limit": 3})
+        self.assertFalse(found["isError"], found)
+        self.assertGreater(found["structuredContent"]["total_matching"], 0)
+        self.assertIn("museum", found["structuredContent"])
 
 
 class RepositoryFilesTests(unittest.TestCase):

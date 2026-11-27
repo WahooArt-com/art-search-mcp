@@ -41,6 +41,10 @@ Then ask, for example:
 
 > Which oil paintings are in stock now, under 500 dollars?
 
+> Which Rembrandts are in the Hermitage?
+
+> What is number 33 in your 100 most famous paintings?
+
 ## Connect your client
 
 **Claude or ChatGPT:** open the connector settings, add a custom connector, paste the address and leave the authentication empty.
@@ -105,7 +109,7 @@ Copy [`.mcp.json`](.mcp.json), or enter these values:
 
 ## Tools
 
-All 14 tools are read-only. Each one takes an optional `language` parameter, English by default.
+All 17 tools are read-only. Each one takes an optional `language` parameter, English by default.
 
 ### Search
 
@@ -113,15 +117,19 @@ All 14 tools are read-only. Each one takes an optional `language` parameter, Eng
 |---|---|---|
 | A name or keywords | Matching artworks, artists, museums and articles | `search_fts` |
 | A name or keywords | One kind of object, with its own filters | `search_artworks`, `search_artists`, `search_museums`, `search_articles` |
+| An artist, a museum, a span of years | The artworks of that artist, kept in that museum or made in those years | `search_artworks` with `artist`, `museum`, `year_from`, `year_to` |
+| A work you remember roughly (title, artist, what it shows) | Whether it is in the catalog, in one call | `find_artwork_in_catalog` |
 | A question | The passages of our texts that answer it | `search_sections_semantically` |
 | A text | The objects it is about | `search_objects_semantically` |
+| An artwork | The artworks that resemble it | `get_similar_artworks` |
+| A "top 100" or "most famous" page | Its ranked items, as the page lists them | `get_ranked_list` |
 
 ### Details, prices and availability
 
 | Tool | What it does |
 |---|---|
-| `get_detail_artwork`, `get_detail_artist`, `get_detail_museum`, `get_detail_article` | The full data of one object, by the `pk` a search returned |
-| `get_quotation` | The price of a print or a hand-painted oil reproduction of an artwork, at a given size and in a given currency, with an order link |
+| `get_detail_artwork`, `get_detail_artist`, `get_detail_museum`, `get_detail_article` | The full data of one object, by the `pk` a search returned. For an artwork, `facts` holds the artist, the year, the size of the original and the pixel size of our image, and `museum` says where it is kept |
+| `get_quotation` | The price of a print or a hand-painted oil reproduction of an artwork, at a given size and in a given currency, with an order link. With no size, it proposes three. A frame can be given by its code or described in words (`frame_wish`) |
 | `get_custom_reproduction_quotation` | The same price from size, type and currency alone, for your own image or an artwork the catalog does not have |
 | `get_artwork_availability` | Whether the artwork itself is for sale now (ready-made painting in stock, auction lot, original, collectible), with its price, or the list of objects for sale in one of those channels |
 
@@ -151,14 +159,16 @@ Hand-painted oil painting, 87.7 x 71.9 cm, unframed, delivered rolled: 328 EUR â
 ## Good to know
 
 - **Tool names:** until November 2026 the two quotation tools were named `get_a_quotation` and `get_a_custom_reproduction_quotation`. The old names still answer.
-- **Sizes:** the quoted size follows the artwork's own proportions, and a size outside 25 to 250 cm per side is quoted at the nearest valid size. Read `width_cm` and `height_cm` in the answer, as the example above shows.
+- **Sizes:** the quoted size follows the artwork's own proportions. A canvas delivered rolled goes from 25 cm on its shorter side up to 230 x 500 cm; stretched or framed, each side goes from 25 to 250 cm. A size outside the range is quoted at the nearest valid size, and `size_note` says what changed. Read `width_cm` and `height_cm` in the answer, as the example above shows.
+- **No size yet:** call `get_quotation` without `width` and `height`. The answer holds three sizes in the artwork's proportions, the smallest we make first, each with its price and order link.
+- **Frames:** pass a catalog code in `frame_code`, or describe the frame in English words in `frame_wish` ("black wooden frame", "antique gold", "stretched"). The matching frame is quoted and `frame_alternatives` lists up to three others.
 - **`offer_text`:** every quotation carries this ready-made line with the type, size, price and order link. Show it to the user as it is, translating its words if needed but never changing its numbers or link.
 - **Semantic search:** it can answer `index_unavailable`. Use the full-text search tools in that case.
 - **Rate limit:** 30 requests per second per IP address, with short bursts of 20 more. Beyond that the server answers HTTP 429.
 
 ## Your own orders
 
-One more tool, `get_my_orders_details`, returns a customer's own orders and needs a personal token. WahooArt customers can copy theirs from [their account](https://wahooart.com/en/accounts/profile/mcp/). Treat it like a password, and keep it out of your code and your repository.
+Three more tools are listed once you send a personal token. `get_my_orders_details` returns a customer's own orders, with the carrier, the tracking number and the estimated arrival once the parcel has left. `get_order_payment_link` gives the page where an order that was placed but not paid can be paid. `report_content_error` records, for our editorial team, an error you found on a page of the website. WahooArt customers can copy their token from [their account](https://wahooart.com/en/accounts/profile/mcp/). Treat it like a password, and keep it out of your code and your repository.
 
 ## Privacy
 

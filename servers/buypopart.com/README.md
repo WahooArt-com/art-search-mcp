@@ -42,7 +42,7 @@ curl -s https://direct.buypopart.com/mcp/ \
   -d '{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "search_fts", "arguments": {"query": "Warhol"}}}'
 ```
 
-## Tools (14)
+## Tools (17)
 
 - `search_artworks`: Search artworks
 - `search_museums`: Search museums
@@ -58,5 +58,8 @@ curl -s https://direct.buypopart.com/mcp/ \
 - `get_quotation`: Get a reproduction price quotation
 - `get_custom_reproduction_quotation`: Get a custom reproduction price quotation (no catalog artwork needed)
 - `get_artwork_availability`: Is this artwork available now, and at what price (stock, auction, originals, collectibles)
+- `find_artwork_in_catalog`: Is this artwork in the catalog? (title from memory, artist, description)
+- `get_ranked_list`: Ranked list of a "top 100" or "most famous" page
+- `get_similar_artworks`: Artworks similar to one artwork
 
 Parameters and results of each tool: [TOOLS.md](../../TOOLS.md). Examples in Python and JavaScript: [the repository README](../../README.md).
